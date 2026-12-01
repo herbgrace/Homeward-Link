@@ -1,5 +1,5 @@
 # Homeward Link
-<img src="app-banner.jpg" width=100%, height=125px />
+<img src="app-banner.jpg" width=100%, height=150px />
 
 `Homeward Link` lets you display telemetry data for live and past rocket flights. 
 
