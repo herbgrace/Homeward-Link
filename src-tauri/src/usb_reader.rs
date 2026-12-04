@@ -100,6 +100,7 @@ struct DeviceProfile {
     matches: fn(&UsbPortInfo) -> bool,
     baud: u32,
     init: Option<&'static [u8]>,
+    cleanup: Option<&'static [u8]>,
     decoder: fn() -> Decoder,
     altos: bool,
 }
@@ -121,6 +122,7 @@ const PROFILES: &[DeviceProfile] = &[
         },
         baud: 115_200,
         init: None,
+        cleanup: None,
         decoder: esp32_decoder,
         altos: false,
     },
@@ -129,6 +131,7 @@ const PROFILES: &[DeviceProfile] = &[
         matches: |i| product_contains(i, "telebt") || (product_contains(i, "teledongle")) || (i.vid == 0xFFFE && i.pid == 0x000E),
         baud: 9_600,
         init: Some(b"m 20\n"),
+        cleanup: Some(b"m 0\n"),
         decoder: teledongle_decoder, 
         altos: true
     },
@@ -213,9 +216,9 @@ fn run_session(
             Err(e) => return Err(e.into()),
         }
     }
-    // Stop the teledongle from reading telemetry data
-    if profile.altos {
-        let _ = reader.get_mut().write_all(b"m 0\n");
+    
+    if let Some(cmd) = profile.cleanup {
+        let _ = reader.get_mut().write_all(cmd);
     }
     
     Ok(())
